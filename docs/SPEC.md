@@ -1,6 +1,6 @@
 # Specifikacija: Filmski klub
 
-Status: prva verzija dopunjena potvrđenim odlukama; slijede čitanje i neovisna kritika specifikacije prije pisanja sučelja ugovora.
+Status: specifikacija dopunjena nakon neovisne AI kritike i potvrde odluka o svih šest nalaza (03/12/2026). Implementacija još ne postoji.
 
 ## Opis
 
@@ -21,6 +21,7 @@ Uloge se mogu preklapati. Vlasništvo samo po sebi ne daje administratorske ovla
 |---|---|
 | Naziv i oznaka | Filmski bodovi, FILM. |
 | Decimale | 0; bodovi su cijeli brojevi. |
+| Početna količina | Pri objavi totalSupply iznosi 0 i sva salda su 0; nema početne dodjele objavitelju. |
 | Dodjela | Samo administrator, točno 1 bod primatelju po uspješnom pozivu. |
 | Razlog dodjele | Dolazak na projekciju. Administrator provjerava dolazak izvan blockchaina. |
 | Ukupna količina | Nema poslovno zadane gornje granice jer se bodovi dodjeljuju za buduće projekcije. Vrijedi granica tipa uint256 i provjera prelijevanja u Solidityju. |
@@ -89,7 +90,7 @@ Nazivi funkcija potvrđeni su za kasnija sučelja. Tehnički tipovi, poruke i re
 - Adrese su tipa address, statusi tipa bool, naslovi tipa string; iznosi, salda, identifikatori, rokovi, izbor filma i brojevi glasova tipa uint256.
 - dodijeliBod i postaviAdministratora ne vraćaju vrijednost; otvoriGlasanje vraća novi identifikator; glasaj ne vraća vrijednost.
 - dohvatiGlasanje vraća redom: naslov prvog filma, naslov drugog filma, rok, glasove prvog filma i glasove drugog filma. jeGlasao vraća bool, a brojGlasanja vraća uint256.
-- Nema dodatne javne funkcije za izračun pobjednika. Vue prije roka prikazuje „Glasanje u tijeku”, a od roka nadalje „Pobjednik: [naslov]”, „Neriješeno” ili „Nema glasova”, ovisno o brojevima glasova.
+- Nema dodatne javne funkcije za izračun pobjednika. Vue učitava vrijeme bloka, rok i brojeve glasova iz istog bloka na Sepoliji: odabire blok i čita stanje s njegovom oznakom (blockTag). Ako dohvat ne uspije, ne prikazuje konačan ishod iz nepotpunih podataka. Lokalni sat nije izvor statusa. Za vrijeme učitanog bloka manje od roka prikazuje „Glasanje u tijeku”, a za vrijeme jednako ili veće od roka „Pobjednik: [naslov]”, „Neriješeno” ili „Nema glasova”. Prikaz je stanje prema učitanom bloku; nakon transakcije ili osvježavanja ponovno se učitava cijeli skup podataka.
 - Naslovi se uspoređuju prema cijelom nizu bajtova. „Razmak” ovdje označava običan ASCII razmak 0x20; nema opće Unicode normalizacije. Provjera odbija duljinu 0 ili tekst sastavljen samo od tih razmaka. Duljina veća od 100 bajtova odbija se prije pregledavanja sadržaja, kako bi pregled imao ograničenu duljinu.
 - Za otvoriGlasanje nakon provjere administratora provjerava se prvi pa drugi naslov: najprije duljina veća od 100, zatim prazan sadržaj. Potom se uspoređuju naslovi. To određuje poruku ako više uvjeta nije zadovoljeno.
 - Konstruktor modula prvo odbija nultu adresu s porukom `Neispravna adresa tokena`, zatim adresu bez koda s porukom `Adresa tokena nije ugovor`. Adresa tokena nakon objave ne može se mijenjati.
@@ -130,11 +131,15 @@ Oznaka „administrator” odnosi se na trenutačni status u tokenu. Za vlasnika
 
 ## Što se NE sprema na blockchain
 
+Aplikacija nema namjenska polja za sljedeće podatke; oni se ne smiju unositi u naslove filmova:
+
 - Imena, prezimena, e-adrese, JMBAG, lozinke, privatni ključevi i fraze za oporavak.
 - Popisi stvarnih osoba i njihova fizička prisutnost na projekcijama.
 - Filmske datoteke, slike, recenzije i osobni podaci članova.
 
-Blockchain adresa nije dokaz jedinstvenog identiteta. Jedna osoba može kontrolirati više adresa i glasati sa svake koja ima bodove. Administrator mora voditi računa kome dodjeljuje bodove; provjera identiteta nije dio aplikacije.
+Naslovi su javni slobodni tekst. Ugovor provjerava duljinu, obične razmake i različitost, ali ne prepoznaje osobne podatke ni tajne u sadržaju. Administrator odgovara za sadržaj; ne postoji tehničko jamstvo da se zabranjen podatak ne može unijeti kroz naslov.
+
+Blockchain adresa nije dokaz jedinstvenog identiteta. Jedna osoba može kontrolirati više adresa i glasati sa svake koja ima bodove. Administrator mora voditi računa kome dodjeljuje bodove; provjera identiteta nije dio aplikacije. Može tijekom otvorenog glasanja dodijeliti prve bodove dodatnim adresama, uključujući adrese koje sam kontrolira, i time utjecati na rezultat. To je prihvaćeno ograničenje povjerenja u administratora, a ne zaštita koju aplikacija pruža.
 
 ## Kriteriji prihvaćanja
 
@@ -143,7 +148,7 @@ Kriteriji obuhvaćaju ugovore i prikaz ishoda u Vueu. K28–K30 i K43 provjerava
 ### Token i uloge
 
 - **K1:** Zadano token je upravo objavljen, kada se pročitaju metapodaci, tada su naziv Filmski bodovi, oznaka FILM i decimale 0.
-- **K2:** Zadano token je upravo objavljen, kada se provjere vlasnik i administratori, tada je objavitelj vlasnik i administrator.
+- **K2:** Zadano token se objavljuje, kada objava uspije i još nije bilo dodjele boda, tada je objavitelj vlasnik i administrator, totalSupply iznosi 0 i sva salda iznose 0, uključujući saldo objavitelja.
 - **K3:** Zadano primatelj ima n bodova i ukupna količina je s, kada administrator jednom dodijeli bod primatelju, tada je saldo n + 1 i ukupna količina s + 1.
 - **K4:** Zadano pozivatelj nije administrator, kada pokuša dodijeliti bod, tada poziv pada s porukom `Nisi administrator`, bez promjene salda i ukupne količine.
 - **K5:** Zadano adresa nije administrator, kada joj vlasnik dodijeli tu ulogu, tada adresa može dodijeliti bod.
@@ -159,10 +164,10 @@ Kriteriji obuhvaćaju ugovore i prikaz ishoda u Vueu. K28–K30 i K43 provjerava
 
 ### Glasanje
 
-- **K15:** Zadano postoje dva različita neprazna naslova, kada administrator otvori glasanje, tada su oba naslova pohranjena, oba broja glasova su 0, broj glasanja raste za 1 i rok je vrijeme bloka stvaranja + 86400 sekundi.
+- **K15:** Zadano oba naslova imaju 1–100 bajtova, svaki sadrži barem jedan bajt različit od 0x20 i njihovi nizovi bajtova su različiti, kada administrator otvori glasanje, tada su oba naslova pohranjena, oba broja glasova su 0, broj glasanja raste za 1 i rok je vrijeme bloka stvaranja + 86400 sekundi.
 - **K16:** Zadano pozivatelj nije administrator, kada pokuša otvoriti glasanje, tada poziv pada s porukom `Nisi administrator` i broj glasanja se ne mijenja.
-- **K17:** Zadano jedan naslov je prazan niz, kada administrator pokuša otvoriti glasanje, tada poziv pada s porukom `Naslov filma je prazan`.
-- **K18:** Zadano oba naslova su isti neprazan tekst, kada administrator pokuša otvoriti glasanje, tada poziv pada s porukom `Filmovi moraju biti razliciti`.
+- **K17:** Zadano jedan naslov je prazan niz, a drugi prolazi sve pojedinačne provjere naslova, kada administrator pokuša otvoriti glasanje, tada poziv pada s porukom `Naslov filma je prazan`.
+- **K18:** Zadano oba naslova pojedinačno imaju 1–100 bajtova i barem jedan bajt različit od 0x20, a njihovi nizovi bajtova su jednaki, kada administrator pokuša otvoriti glasanje, tada poziv pada s porukom `Filmovi moraju biti razliciti`.
 - **K19:** Zadano rok glasanja traje, adresa ima najmanje 1 bod i nije glasala, kada glasa za jedan ponuđeni film, tada njegov broj glasova raste za 1, drugi ostaje isti, adresa je evidentirana kao ona koja je glasala, a saldo i ukupna količina bodova ostaju isti.
 - **K20:** Zadano adresa ima 0 bodova i nije glasala u aktivnom glasanju, kada pokuša glasati valjanim izborom, tada poziv pada s porukom `Nemas pravo glasa`, bez evidentiranja glasa.
 - **K21:** Zadano adresa je već glasala i rok još traje, kada pokuša ponovno glasati za bilo koji film, tada poziv pada s porukom `Vec si glasao` i brojevi glasova ostaju isti.
@@ -172,9 +177,9 @@ Kriteriji obuhvaćaju ugovore i prikaz ishoda u Vueu. K28–K30 i K43 provjerava
 - **K25:** Zadano glasanje je otvoreno dok adresa ima 0 bodova, kada administrator toj adresi dodijeli prvi bod, tada adresa može uspješno glasati prije isteka roka.
 - **K26:** Zadano dva glasanja su aktivna, kada ista adresa s bodovima glasa jednom u svakome, tada oba glasa uspiju, a evidencije i rezultati ostaju odvojeni.
 - **K27:** Zadano glasanje postoji, kada adresa bez bodova pročita njegove podatke, tada može vidjeti naslove, rok i trenutačne brojeve glasova bez promjene stanja.
-- **K28:** Zadano glasanje je završeno i jedan film ima više glasova, kada se prikaže konačan ishod, tada je taj film pobjednik. Vue prikazuje `Pobjednik: [naslov]` s naslovom tog filma.
-- **K29:** Zadano glasanje je završeno i filmovi imaju jednak pozitivan broj glasova, kada se prikaže konačan ishod, tada Vue prikazuje `Neriješeno`.
-- **K30:** Zadano glasanje je završeno bez ijednog glasa, kada se prikaže konačan ishod, tada Vue prikazuje `Nema glasova`.
+- **K28:** Zadano Vue je iz istog bloka učitao vrijeme bloka, rok i brojeve glasova, vrijeme tog bloka je jednako ili veće od roka i jedan film ima više glasova, kada se prikaže konačan ishod, tada je taj film pobjednik. Vue prikazuje `Pobjednik: [naslov]` s naslovom tog filma.
+- **K29:** Zadano Vue je iz istog bloka učitao vrijeme bloka, rok i brojeve glasova, vrijeme tog bloka je jednako ili veće od roka i filmovi imaju jednak pozitivan broj glasova, kada se prikaže konačan ishod, tada Vue prikazuje `Neriješeno`.
+- **K30:** Zadano Vue je iz istog bloka učitao vrijeme bloka, rok i brojeve glasova, vrijeme tog bloka je jednako ili veće od roka i nema ijednog glasa, kada se prikaže konačan ishod, tada Vue prikazuje `Nema glasova`.
 - **K31:** Zadano administratoru je uklonjena uloga nakon stvaranja modula, kada pokuša otvoriti novo glasanje, tada poziv pada s porukom `Nisi administrator`; postojeća glasanja ostaju dostupna.
 
 
@@ -190,14 +195,18 @@ Kriteriji obuhvaćaju ugovore i prikaz ishoda u Vueu. K28–K30 i K43 provjerava
 - **K39:** Zadano član ima bodove, kada postavi dozvolu drugoj nenultoj adresi na 1 bod pa na 0 bodova, tada allowance vraća 1 pa 0 i salda se ne mijenjaju; approve nultoj adresi pada s greškom `ERC20InvalidSpender(0x0000000000000000000000000000000000000000)`.
 - **K40:** Zadano proizvoljna salda i dozvole, kada se transfer ili transferFrom pozove s iznosom 0, prijenosom samome sebi, bez dozvole ili s nultom adresom, tada svaki poziv pada s porukom `Prijenos bodova nije dopusten`, bez promjene salda, ukupne količine i dozvola.
 - **K41:** Zadano drugi naslov je valjan, kada administrator prvi naslov postavi na 101 bajt ili na 100 bajtova, tada se 101 bajt odbija s porukom `Naslov filma je predug`, a 100 bajtova prihvaća ako naslov nije samo razmak i razlikuje se od drugog. Isto vrijedi uz zamijenjene naslove; duljina se mjeri UTF-8 bajtovima, uključujući višebajtna slova.
-- **K42:** Zadano jedan naslov sadrži samo obične ASCII razmake, kada administrator pokuša otvoriti glasanje, tada poziv pada s porukom `Naslov filma je prazan`; za različite naslove `Alien` i `alien`, odnosno `Alien` i ` Alien`, glasanje uspije jer nema normalizacije.
-- **K43:** Zadano vrijeme još nije doseglo rok, kada Vue prikaže glasanje, tada prikazuje `Glasanje u tijeku` i trenutačne brojeve glasova, bez proglašavanja konačnog pobjednika.
+- **K42:** Zadano jedan naslov ima 1–100 običnih ASCII razmaka, a drugi prolazi sve pojedinačne provjere naslova, kada administrator pokuša otvoriti glasanje, tada poziv pada s porukom `Naslov filma je prazan`; naslov od 101 razmaka uz drugi valjan naslov pada s porukom `Naslov filma je predug`. Za različite naslove `Alien` i `alien`, odnosno `Alien` i ` Alien`, glasanje uspije jer nema normalizacije.
+- **K43:** Zadano Vue je iz istog bloka učitao vrijeme bloka, rok i brojeve glasova te vrijeme tog bloka nije doseglo rok, kada prikaže glasanje, tada prikazuje `Glasanje u tijeku` i brojeve glasova iz tog bloka, bez konačnog pobjednika. Pomicanje lokalnog sata unaprijed ili unatrag ne mijenja status za iste učitane podatke.
 - **K44:** Zadano još nema glasanja, kada administrator otvori dva glasanja, tada su identifikatori 1 i 2, brojGlasanja vraća 2, a identifikatori 0 i 3 odbijaju se s porukom `Glasanje ne postoji` pri dohvaćanju, provjeri jeGlasao i glasanju.
 - **K45:** Zadano adresa ima više od jednog boda, kada glasa u aktivnom glasanju u kojem još nije glasala, tada dodaje točno jedan glas; zadano vrijeme bloka je jednu sekundu prije roka, kada valjano glasa, tada glas uspije.
 - **K46:** Zadano administrator dodjeljuje bod valjanoj adresi, kada dodjela uspije, tada se emitiraju BodDodijeljen s primateljem i administratorom te Transfer od nulte adrese primatelju za iznos 1.
 - **K47:** Zadano objavljuje se token ili vlasnik postavlja administratorski status valjanoj adresi, kada radnja uspije, tada se emitira AdministratorPromijenjen s odgovarajućom adresom i statusom.
 - **K48:** Zadano administrator otvara valjano glasanje, kada otvaranje uspije, tada se emitira GlasanjeOtvoreno s novim identifikatorom, administratorom, naslovima i rokom.
 - **K49:** Zadano član valjano glasa, kada glasanje uspije, tada se emitira GlasZabiljezen s identifikatorom glasanja, adresom glasača i izborom 1 ili 2.
+
+- **K50:** Zadano poziv za glasaj krši više uvjeta, kada se izvrši, tada vraća prvu grešku redom postojanje → rok → izbor → saldo → prethodni glas. Obvezni primjeri: nepostojeći identifikator uz izbor 0 i saldo 0 vraća `Glasanje ne postoji`; postojeće završeno glasanje uz izbor 0 i saldo 0 vraća `Glasanje je zavrseno`; postojeće aktivno glasanje uz izbor 0 i saldo 0 vraća `Neispravan izbor filma`. Nema promjene stanja ni potvrđenih događaja tog poziva.
+- **K51:** Zadano poziv za otvoriGlasanje krši više uvjeta, kada se izvrši, tada vraća prvu grešku redom administrator → prvi naslov (duljina pa sadržaj) → drugi naslov (duljina pa sadržaj) → različitost. Obvezni primjeri: neadministrator s dva prazna naslova vraća `Nisi administrator`; administrator s prvim praznim naslovom i drugim od 101 bajta vraća `Naslov filma je prazan`; administrator s dva jednaka naslova od 101 bajta vraća `Naslov filma je predug`. Broj glasanja ostaje isti i nema potvrđenih događaja tog poziva.
+- **K52:** Zadano pozivatelj nema potrebnu ulogu i kao primatelja odnosno administratorsku adresu zada nultu adresu, kada pozove dodijeliBod odnosno postaviAdministratora, tada prva funkcija vraća `Nisi administrator`, a druga `OwnableUnauthorizedAccount(pozivatelj)`, prije provjere nulte adrese, bez promjene stanja i potvrđenih događaja tog poziva.
 
 ## Izvan opsega
 
@@ -212,7 +221,7 @@ Kriteriji obuhvaćaju ugovore i prikaz ishoda u Vueu. K28–K30 i K43 provjerava
 
 Poslovne odluke O1–O7 zatvorene su razgovorom: nulte adrese i adrese bez ugovora se odbijaju; ponovljeno postavljanje uloge i uklanjanje vlastite administratorske uloge su dopušteni; prijenosi su zabranjeni uz standardne dozvole; naslovi su ograničeni na 100 bajtova; identifikatori počinju od 1 i izbori su 1 ili 2; točno na roku glasanje je zatvoreno; ishod prikazuje Vue; funkcije i događaji opisani su iznad.
 
-Preostaje pregled tehničkih detalja ove verzije (točni potpisi, događaji, poruke, redoslijed provjera i precizno značenje razmaka) i neovisna kritika. Eventualna nova pitanja iz kritike bilježe se ovdje prije implementacije.
+Neovisna kritika obrađena je uz korisnikovu potvrdu: prihvaćene su dopune za naslove, vrijeme prikaza, početnu količinu, prioritet grešaka i granice zaštite osobnih podataka. Odbijen je dodatni kriterij iz petog nalaza jer ponavlja K25 i postojeća ograničenja; sam rizik ostaje izričito prihvaćen. Odluke su zabilježene u docs/DNEVNIK.md. Trenutačno nema otvorenih poslovnih pitanja; ako se pri izradi sučelja pokaže nedorečenost, prvo se dopunjava ovaj dokument.
 
 ## Sljedivost
 
@@ -236,3 +245,4 @@ Popunjava se i provjerava u etapi 3 nakon zatvaranja otvorenih pitanja i definir
 | Validacija naslova | K41, K42 | Još nije napisan |
 | Identifikatori, težina glasa i rub roka | K44, K45 | Još nije napisan |
 | Događaji | K46, K47, K48, K49 | Još nije napisan |
+| Prioritet grešaka | K50, K51, K52 | Još nije napisan |
