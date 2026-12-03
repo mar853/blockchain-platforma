@@ -1,9 +1,24 @@
-# Naziv projekta
+# Filmski klub
 
-Autor: Ime Prezime
+Autor: Bit će upisano na kraju razvoja
 
-JMBAG:
+JMBAG: Bit će upisano na kraju razvoja
 
-Oblik: Redovan/Online
+Oblik: Online
 
-Jedna rečenica: što aplikacija radi i za koju zajednicu.
+Aplikacija za filmski klub u kojoj članovi dobivaju neprenosive bodove za dolazak na projekcije i glasaju o sljedećem filmu.
+
+## Razvojna okolina
+
+Potvrđeni ispisi naredbi:
+
+```text
+$ node -v
+v22.22.1
+
+$ git --version
+git version 2.53.0
+```
+
+Instalirana je VS Code ekstenzija Vue - Official.
+
