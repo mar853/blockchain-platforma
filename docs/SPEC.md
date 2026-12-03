@@ -87,7 +87,7 @@ Nazivi funkcija potvrđeni su za kasnija sučelja. Tehnički tipovi, poruke i re
 
 ### Tehnički ugovor podataka
 
-- Adrese su tipa address, statusi tipa bool, naslovi tipa string; iznosi, salda, identifikatori, rokovi, izbor filma i brojevi glasova tipa uint256.
+- Adrese su tipa address, statusi tipa bool, naslovi tipa string; iznosi, salda, identifikatori, rokovi, izbor filma i brojevi glasova tipa uint256. Naslijeđena ERC-20 funkcija decimals vraća uint8, a transfer, transferFrom i approve imaju standardni povratni tip bool, iako zabranjeni prijenosi uvijek padaju.
 - dodijeliBod i postaviAdministratora ne vraćaju vrijednost; otvoriGlasanje vraća novi identifikator; glasaj ne vraća vrijednost.
 - dohvatiGlasanje vraća redom: naslov prvog filma, naslov drugog filma, rok, glasove prvog filma i glasove drugog filma. jeGlasao vraća bool, a brojGlasanja vraća uint256.
 - Nema dodatne javne funkcije za izračun pobjednika. Vue učitava vrijeme bloka, rok i brojeve glasova iz istog bloka na Sepoliji: odabire blok i čita stanje s njegovom oznakom (blockTag). Ako dohvat ne uspije, ne prikazuje konačan ishod iz nepotpunih podataka. Lokalni sat nije izvor statusa. Za vrijeme učitanog bloka manje od roka prikazuje „Glasanje u tijeku”, a za vrijeme jednako ili veće od roka „Pobjednik: [naslov]”, „Neriješeno” ili „Nema glasova”. Prikaz je stanje prema učitanom bloku; nakon transakcije ili osvježavanja ponovno se učitava cijeli skup podataka.
@@ -225,24 +225,33 @@ Neovisna kritika obrađena je uz korisnikovu potvrdu: prihvaćene su dopune za n
 
 ## Sljedivost
 
-Popunjava se i provjerava u etapi 3 nakon zatvaranja otvorenih pitanja i definiranja sučelja. U etapi 4 dodaje se naziv testa za svaki kriterij.
+Sučelja su definirana u contracts/IFilmskiKlub.sol: IFilmskiKlubToken i IFilmskiKlubModul. ERC-20 metapodaci, standardne funkcije i događaji nasljeđuju se iz OpenZeppelin IERC20Metadata/IERC20 kako se isti potpisi i događaji ne bi nepotrebno ponovno deklarirali. Događaj OwnershipTransferred osigurava Ownable u implementaciji tokena; u sučelju je dokumentiran uz prijenos vlasništva, bez ponovne deklaracije koja bi se sukobila s Ownable.
 
-| Funkcija ili ponašanje | Kriteriji | Test |
+Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i provjera adrese tokena zasebni retci. Kriteriji ishoda Vuea vezani su uz dohvatiGlasanje i vrijeme bloka, ali provjeravaju se u sučelju aplikacije. Funkcije još nemaju implementaciju ni izvršene testove; nazivi testova dodaju se u etapi 4. Kompajliranje u Remixu tek treba potvrditi.
+
+| Sučelje / funkcija ili ponašanje | Kriteriji | Test / provjera |
 |---|---|---|
-| Metapodaci i početne uloge | K1, K2 | Još nije napisan |
-| dodijeliBod, balanceOf, totalSupply | K3, K4 | Još nije napisan |
-| postaviAdministratora, jeAdministrator | K5, K6, K7, K31 | Još nije napisan |
-| transfer, transferFrom | K8, K9 | Još nije napisan |
-| transferOwnership, owner | K10, K11, K12 | Još nije napisan |
-| renounceOwnership | K13, K14 | Još nije napisan |
-| otvoriGlasanje, brojGlasanja | K15, K16, K17, K18, K26, K31 | Još nije napisan |
-| glasaj, jeGlasao | K19, K20, K21, K22, K23, K24, K25, K26 | Još nije napisan |
-| dohvatiGlasanje | K15, K23, K27 | Još nije napisan |
-| Prikaz ishoda u Vueu | K28, K29, K30, K43 | Još nije provjeren |
-| Nulte adrese i administratori | K32, K33, K34, K35 | Još nije napisan |
-| Konstruktor modula | K36, K37, K38 | Još nije napisan |
-| approve, allowance i zabrana prijenosa | K39, K40 | Još nije napisan |
-| Validacija naslova | K41, K42 | Još nije napisan |
-| Identifikatori, težina glasa i rub roka | K44, K45 | Još nije napisan |
-| Događaji | K46, K47, K48, K49 | Još nije napisan |
-| Prioritet grešaka | K50, K51, K52 | Još nije napisan |
+| Konstruktor tokena | K1, K2, K47 | Slijedi uz implementaciju |
+| Token: name, symbol, decimals | K1 | Još nije napisan |
+| Token: balanceOf, totalSupply | K2, K3, K19, K25, K45 | Još nije napisan |
+| Token: dodijeliBod | K3, K4, K6, K32, K34, K46, K52 | Još nije napisan |
+| Token: postaviAdministratora | K5, K6, K7, K33, K34, K35, K47, K52 | Još nije napisan |
+| Token: jeAdministrator | K2, K5, K6, K7, K31, K34, K35 | Još nije napisan |
+| Token: transfer | K8, K40 | Još nije napisan |
+| Token: transferFrom | K9, K40 | Još nije napisan |
+| Token: approve, allowance | K9, K39, K40 | Još nije napisan |
+| Token: owner | K2, K10, K11, K12, K13, K14 | Još nije napisan |
+| Token: transferOwnership | K10, K11, K12 | Još nije napisan |
+| Token: renounceOwnership | K13, K14 | Još nije napisan |
+| Konstruktor modula | K36, K37, K38 | Slijedi uz implementaciju |
+| Modul: otvoriGlasanje | K15, K16, K17, K18, K26, K31, K34, K41, K42, K44, K48, K51 | Još nije napisan |
+| Modul: glasaj | K19, K20, K21, K22, K23, K24, K25, K26, K44, K45, K49, K50 | Još nije napisan |
+| Modul: dohvatiGlasanje | K15, K19, K23, K26, K27, K28, K29, K30, K41, K42, K43, K44, K45 | Još nije napisan |
+| Modul: jeGlasao | K19, K20, K21, K23, K24, K26, K44 | Još nije napisan |
+| Modul: brojGlasanja | K15, K16, K26, K44, K51 | Još nije napisan |
+| Vue: ishod iz dohvatiGlasanje i vremena istog bloka | K28, K29, K30, K43 | Još nije provjeren |
+| BodDodijeljen i Transfer pri dodjeli | K46 | Još nije napisan |
+| AdministratorPromijenjen | K35, K47 | Još nije napisan |
+| GlasanjeOtvoreno | K48 | Još nije napisan |
+| GlasZabiljezen | K49 | Još nije napisan |
+| Approval i OwnershipTransferred iz standardnih ugovora | K39, K10 | Još nije napisan |
