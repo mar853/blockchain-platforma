@@ -1,6 +1,6 @@
 # Specifikacija: Filmski klub
 
-Status: specifikacija dopunjena nakon neovisne AI kritike i potvrde odluka o svih šest nalaza (03/12/2026). Implementacija još ne postoji.
+Status: specifikacija dopunjena nakon neovisne AI kritike i potvrde odluka o svih šest nalaza (03/12/2026). Token je implementiran u contracts/FilmskiBodovi.sol i provjeren lokalnim testovima; modul glasanja još nije implementiran.
 
 ## Opis
 
@@ -58,7 +58,7 @@ Modul dobiva adresu tokena konstruktorom i komunicira s tokenom samo preko njego
 
 ## Funkcije
 
-Nazivi funkcija potvrđeni su za kasnija sučelja. Tehnički tipovi, poruke i redoslijed provjera u ovoj verziji služe kao precizan prijedlog za pregled; implementacija još ne postoji. Poruke su bez dijakritike. Za neuspješne pozive stanje ostaje nepromijenjeno i nema potvrđenih događaja tog poziva.
+Nazivi funkcija potvrđeni su za kasnija sučelja. Tehnički tipovi, poruke i redoslijed provjera određuju ponašanje implementacije tokena i buduće implementacije modula. Poruke su bez dijakritike. Za neuspješne pozive stanje ostaje nepromijenjeno i nema potvrđenih događaja tog poziva.
 
 ### Token
 
@@ -227,7 +227,7 @@ Neovisna kritika obrađena je uz korisnikovu potvrdu: prihvaćene su dopune za n
 
 Sučelja su definirana u contracts/IFilmskiKlub.sol: IFilmskiKlubToken i IFilmskiKlubModul. ERC-20 metapodaci, standardne funkcije i događaji nasljeđuju se iz OpenZeppelin IERC20Metadata/IERC20 kako se isti potpisi i događaji ne bi nepotrebno ponovno deklarirali. Događaj OwnershipTransferred osigurava Ownable u implementaciji tokena; u sučelju je dokumentiran uz prijenos vlasništva, bez ponovne deklaracije koja bi se sukobila s Ownable.
 
-Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i provjera adrese tokena zasebni retci. Kriteriji ishoda Vuea vezani su uz dohvatiGlasanje i vrijeme bloka, ali provjeravaju se u sučelju aplikacije. Funkcije još nemaju implementaciju ni izvršene testove; nazivi testova dodaju se u etapi 4. Kompajliranje u Remixu tek treba potvrditi.
+Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i provjera adrese tokena zasebni retci. Kriteriji ishoda Vuea vezani su uz dohvatiGlasanje i vrijeme bloka, ali provjeravaju se u sučelju aplikacije. Sučelja je korisnik uspješno kompajlirao u Remixu s verzijom 0.8.24. Token i sučelja kompajlirani su i u Hardhatu s istom verzijom; 26 testova tokena prolazi. Hardhat i testovi tokena pripremljeni su ranije, uz odobrenje korisnika, radi zahtjeva za testiranjem novih funkcija. Modul i prikaz ishoda ostaju za sljedeće etape. K34 je zasad provjeren samo za token; provjera otvaranja glasanja bez administratorske uloge slijedi uz modul.
 
 | Sučelje / funkcija ili ponašanje | Kriteriji | Test / provjera |
 |---|---|---|
@@ -255,3 +255,36 @@ Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i prov
 | GlasanjeOtvoreno | K48 | Još nije napisan |
 | GlasZabiljezen | K49 | Još nije napisan |
 | Approval i OwnershipTransferred iz standardnih ugovora | K39, K10 | Još nije napisan |
+
+### Kriterij → naziv testa tokena
+
+Datoteka: test/FilmskiBodovi.test.ts. Provjereno lokalno: 26 prolaznih testova. Kriteriji modula i Vuea još nisu provjereni. Ponavljanje true/false odnosi se na zasebne testove obaju statusa.
+
+| Kriterij | Naziv testa |
+|---|---|
+| K1 | K1: naziv, oznaka i nula decimala |
+| K2 | K2: objavitelj je vlasnik i administrator, pocetna kolicina je nula |
+| K3 | K3: svaka dodjela povecava saldo i ukupnu kolicinu tocno za 1 |
+| K4 | K4: clan bez administratorske uloge ne moze izdati bod |
+| K5 | K5: vlasnik ovlasti administratora koji zatim dodijeli bod |
+| K6 | K6: uklonjeni administrator vise ne moze dodjeljivati bodove |
+| K7 | K7: administrator bez vlasnistva ne moze postaviti status true |
+| K7 | K7: administrator bez vlasnistva ne moze postaviti status false |
+| K8 | K8: clan ne moze prenijeti svoj bod drugome |
+| K9 | K9: transferFrom je zabranjen i uz dozvolu; dozvola ostaje ista |
+| K10 | K10: promjena vlasnika ne mijenja administratorske uloge |
+| K11 | K11: neovlasteni poziv ne mijenja vlasnika |
+| K12 | K12: vlasnistvo se ne prenosi na nultu adresu |
+| K13 | K13: vlasnik se ne moze odreci vlasnistva |
+| K14 | K14: nevlasnik dobiva standardnu gresku pri odricanju |
+| K32 | K32: dodjela nultoj adresi ne povecava ukupnu kolicinu |
+| K33 | K33: nulta adresa ne moze dobiti administratorski status true |
+| K33 | K33: nulta adresa ne moze dobiti administratorski status false |
+| K34 | K34: vlasnik ukloni i vrati vlastitu administratorsku ulogu |
+| K35 | K35: ponovljeno postavljanje statusa true uspije i emitira dogadaj |
+| K35 | K35: ponovljeno postavljanje statusa false uspije i emitira dogadaj |
+| K39 | K39: approve postavlja i ukida dozvolu bez promjene salda |
+| K40 | K40: rubni prijenosi uvijek vracaju zabranu i ne mijenjaju stanje |
+| K46 | K46: dodjela emitira dogadaj s primateljem i administratorom te Transfer |
+| K47 | K47: pocetna uloga i promjena uloge emitiraju dogadaj |
+| K52 | K52: provjera ovlasti prethodi provjeri nulte adrese |

@@ -22,4 +22,4 @@
 - Na kraju ukratko objasni što si promijenio i zašto.
 
 ## Greške koje je AI već radio u ovom projektu
-- (dopunjava student)
+- Pri implementaciji tokena AI je izostavio eksplicitne override baze za decimals (ERC20, IERC20Metadata) te transfer i transferFrom (ERC20, IERC20). Kompajler 0.8.24 otkrio je pogresku; nakon ispravka kompajliranje i 26 testova prolaze.

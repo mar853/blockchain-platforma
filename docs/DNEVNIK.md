@@ -65,3 +65,41 @@ Nakon usporedbe mogućnosti odabrao sam prag od jednog boda, jednako pravo glasa
 | N4 | Prioritet grešaka nije provjeren kriterijima s više nevaljanih uvjeta. | Prihvaćeno | Dodani su K50–K52 s konkretnim kombinacijama nevaljanih ulaza i očekivanim prvim greškama. |
 | N5 | Administrator može naknadno dodijeliti bodove dodatnim adresama i utjecati na rezultat; predložen je dodatni kriterij uz K25. | Odbijeno — dodatni kriterij | Nisam odbio postojanje rizika. K25 već dopušta stjecanje prava tijekom glasanja, a dokument navodi više adresa po osobi i povjerenje u administratora. Dodatni kriterij ponavlja ta pravila. Rizik sam prihvatio i dodatno pojasnio u ograničenjima, bez promjene pravila glasanja. |
 | N6 | Zabrana osobnih podataka prikazana je kao preširoko tehničko jamstvo. | Prihvaćeno | Pojašnjeno je da nema namjenskih polja za osobne podatke, ali ugovor ne prepoznaje takav sadržaj u naslovima. Administrator odgovara za unos javnog teksta. |
+
+
+## E3 — Sučelja i implementacija tokena (03/12/2026)
+
+- Što sam tražio: Nakon specifikacije odobrio sam izradu dvaju Solidity sučelja, zatim tokena i testova prema dogovorenim kriterijima. Odobrio sam ranije postavljanje Hardhata 3 s TypeScriptom, Mochom i ethers v6 kako bi se token mogao automatski provjeriti.
+- Što je AI vratio: contracts/IFilmskiKlub.sol sa sučeljima tokena i modula, contracts/FilmskiBodovi.sol s implementacijom tokena, Hardhat konfiguraciju i test/FilmskiBodovi.test.ts. Modul glasanja još nije implementiran.
+- Što sam provjerio ili ispravio: Sučelja i token kompajlirao sam u Remixu s verzijom 0.8.24. Pri lokalnoj provjeri tokena AI je naišao na kompilacijske greške jer nije naveo obje baze u override oznakama za decimals, transfer i transferFrom. AI je ispravio oznake i ponovno pokrenuo provjere. Token sam objavio u Remix VM-u i provjerio početnog vlasnika, ukupnu količinu 0 i decimale 0, zatim uspješnu dodjelu boda te odbijanje neovlaštene dodjele i prijenosa. Spremio sam snimke zaslona u docs/slike/.
+- Što sam naučio: Sučelje određuje potpise funkcija i događaje, a zaseban ugovor sadrži implementaciju. Kod višestrukog nasljeđivanja Solidity može zahtijevati da override izričito navede i ugovor i sučelje.
+
+### Rezultat lokalnih provjera koje je pokrenuo AI
+
+- Naredba: npm test.
+- Kompajler: solc 0.8.24; EVM cilj shanghai.
+- Kompajliranje: uspješno nakon ispravka override oznaka, bez upozorenja Solidity kompajlera.
+- Testovi: 26 passing (26 mocha).
+- Provjereni su metapodaci, početno stanje, dodjela jednog boda, ovlasti administratora, prijenosi s dozvolom i bez nje, rubni prijenosi, upravljanje vlasništvom i događaji tokena.
+- K34 je zasad provjeren za token; dio s otvaranjem glasanja provjerit će se uz modul.
+- Hardhat prikazuje upozorenje da je network.connect() zastario; zadržan je oblik iz nastavnih uputa za Hardhat 3. Testovi prolaze.
+- Instalirane verzije: Hardhat 3.24.0, OpenZeppelin Contracts 5.6.1 i hardhat-toolbox-mocha-ethers 4.0.0; točne ovisnosti zapisane su u package-lock.json.
+- npm je pri instalaciji prijavio 20 ranjivosti razvojnih ovisnosti (3 moderate i 17 high). Nisu automatski primijenjene promjene paketa; ovo nije nalaz o Solidity ugovoru.
+
+### Ručna provjera tokena u Remix VM-u
+
+Token sam objavio u okruženju Remix VM (Osaka). Account 1 postao je vlasnik i početni administrator. Account 2 koristio sam kao člana bez administratorskih ovlasti. Dobiveni rezultati odgovaraju očekivanima.
+
+| Kriterij | Što sam kliknuo | Očekivano | Dobiveno |
+|---|---|---|---|
+| K3 | S Account 1 pozvao sam dodijeliBod s adresom Account 2, zatim balanceOf za Account 2 i totalSupply. | Saldo i ukupna količina rastu s 0 na 1. | Dodjela je uspjela; balanceOf i totalSupply vratili su uint256: 1. |
+| K4 | Prebacio sam se na Account 2 i pozvao dodijeliBod s vlastitom adresom. | Poziv pada: Nisi administrator. | Poziv je odbijen s porukom Nisi administrator. |
+| K8 | S Account 2 pozvao sam transfer prema Account 1 za iznos 1. | Poziv pada: Prijenos bodova nije dopusten. | Poziv je odbijen s porukom Prijenos bodova nije dopusten. |
+
+Snimke zaslona:
+
+- K3: [uspješna dodjela](slike/E3-K3-dodjela.png), [saldo člana](slike/E3-K3-saldo.png) i [ukupna količina](slike/E3-K3-ukupno.png).
+- K4: [odbijena neovlaštena dodjela](slike/E3-K4-ovlasti.png).
+- K8: [odbijen prijenos bodova](slike/E3-K8-prijenos.png).
+
+Funkcija transfer u mojoj implementaciji označena je kao pure i uvijek odbija poziv, pa je Remix prikazuje gumbom Call. Ova ručna provjera K8 nije poslala transakciju koja mijenja stanje.
