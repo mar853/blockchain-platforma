@@ -1,6 +1,6 @@
 # Specifikacija: Filmski klub
 
-Status: specifikacija dopunjena nakon neovisne AI kritike i potvrde odluka o svih šest nalaza (03/12/2026). Token je implementiran u contracts/FilmskiBodovi.sol i provjeren lokalnim testovima; modul glasanja još nije implementiran.
+Status: specifikacija dopunjena nakon neovisne AI kritike i potvrde odluka o svih šest nalaza (03/12/2026). Token je implementiran u contracts/FilmskiBodovi.sol, a modul u contracts/FilmskiKlubModul.sol. Lokalno prolazi 54 testa ugovora; provjere prikaza u Vueu slijede u etapi 5.
 
 ## Opis
 
@@ -58,7 +58,7 @@ Modul dobiva adresu tokena konstruktorom i komunicira s tokenom samo preko njego
 
 ## Funkcije
 
-Nazivi funkcija potvrđeni su za kasnija sučelja. Tehnički tipovi, poruke i redoslijed provjera određuju ponašanje implementacije tokena i buduće implementacije modula. Poruke su bez dijakritike. Za neuspješne pozive stanje ostaje nepromijenjeno i nema potvrđenih događaja tog poziva.
+Nazivi funkcija potvrđeni su za kasnija sučelja. Tehnički tipovi, poruke i redoslijed provjera određuju ponašanje implementacija tokena i modula. Poruke su bez dijakritike. Za neuspješne pozive stanje ostaje nepromijenjeno i nema potvrđenih događaja tog poziva.
 
 ### Token
 
@@ -143,7 +143,7 @@ Blockchain adresa nije dokaz jedinstvenog identiteta. Jedna osoba može kontroli
 
 ## Kriteriji prihvaćanja
 
-Kriteriji obuhvaćaju ugovore i prikaz ishoda u Vueu. K28–K30 i K43 provjeravaju se u sučelju; ostali automatiziranim testovima ugovora. Tehničke detalje treba pregledati prije implementacije.
+Kriteriji obuhvaćaju ugovore i prikaz ishoda u Vueu. K28–K30 i K43 provjeravaju se u sučelju; ostalih 48 kriterija pokriveno je automatiziranim testovima ugovora.
 
 ### Token i uloge
 
@@ -227,38 +227,39 @@ Neovisna kritika obrađena je uz korisnikovu potvrdu: prihvaćene su dopune za n
 
 Sučelja su definirana u contracts/IFilmskiKlub.sol: IFilmskiKlubToken i IFilmskiKlubModul. ERC-20 metapodaci, standardne funkcije i događaji nasljeđuju se iz OpenZeppelin IERC20Metadata/IERC20 kako se isti potpisi i događaji ne bi nepotrebno ponovno deklarirali. Događaj OwnershipTransferred osigurava Ownable u implementaciji tokena; u sučelju je dokumentiran uz prijenos vlasništva, bez ponovne deklaracije koja bi se sukobila s Ownable.
 
-Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i provjera adrese tokena zasebni retci. Kriteriji ishoda Vuea vezani su uz dohvatiGlasanje i vrijeme bloka, ali provjeravaju se u sučelju aplikacije. Sučelja je korisnik uspješno kompajlirao u Remixu s verzijom 0.8.24. Token i sučelja kompajlirani su i u Hardhatu s istom verzijom; 26 testova tokena prolazi. Hardhat i testovi tokena pripremljeni su ranije, uz odobrenje korisnika, radi zahtjeva za testiranjem novih funkcija. Modul i prikaz ishoda ostaju za sljedeće etape. K34 je zasad provjeren samo za token; provjera otvaranja glasanja bez administratorske uloge slijedi uz modul.
+Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i provjera adrese tokena zasebni retci. Kriteriji ishoda Vuea vezani su uz dohvatiGlasanje i vrijeme bloka, ali provjeravaju se u sučelju aplikacije. Sučelja je korisnik uspješno kompajlirao u Remixu s verzijom 0.8.24. Token i sučelja kompajlirani su i u Hardhatu s istom verzijom; 26 testova tokena prolazi. Hardhat i testovi tokena pripremljeni su ranije, uz odobrenje korisnika, radi zahtjeva za testiranjem novih funkcija. U etapi 4 implementiran je i modul: prolazi ukupno 54 testa, od čega 26 za token i 28 za modul. K34 je sada provjeren u oba ugovora. K28–K30 i K43 ostaju za provjeru prikaza u Vueu u etapi 5.
 
 | Sučelje / funkcija ili ponašanje | Kriteriji | Test / provjera |
 |---|---|---|
-| Konstruktor tokena | K1, K2, K47 | Slijedi uz implementaciju |
-| Token: name, symbol, decimals | K1 | Još nije napisan |
-| Token: balanceOf, totalSupply | K2, K3, K19, K25, K45 | Još nije napisan |
-| Token: dodijeliBod | K3, K4, K6, K32, K34, K46, K52 | Još nije napisan |
-| Token: postaviAdministratora | K5, K6, K7, K33, K34, K35, K47, K52 | Još nije napisan |
-| Token: jeAdministrator | K2, K5, K6, K7, K31, K34, K35 | Još nije napisan |
-| Token: transfer | K8, K40 | Još nije napisan |
-| Token: transferFrom | K9, K40 | Još nije napisan |
-| Token: approve, allowance | K9, K39, K40 | Još nije napisan |
-| Token: owner | K2, K10, K11, K12, K13, K14 | Još nije napisan |
-| Token: transferOwnership | K10, K11, K12 | Još nije napisan |
-| Token: renounceOwnership | K13, K14 | Još nije napisan |
-| Konstruktor modula | K36, K37, K38 | Slijedi uz implementaciju |
-| Modul: otvoriGlasanje | K15, K16, K17, K18, K26, K31, K34, K41, K42, K44, K48, K51 | Još nije napisan |
-| Modul: glasaj | K19, K20, K21, K22, K23, K24, K25, K26, K44, K45, K49, K50 | Još nije napisan |
-| Modul: dohvatiGlasanje | K15, K19, K23, K26, K27, K28, K29, K30, K41, K42, K43, K44, K45 | Još nije napisan |
-| Modul: jeGlasao | K19, K20, K21, K23, K24, K26, K44 | Još nije napisan |
-| Modul: brojGlasanja | K15, K16, K26, K44, K51 | Još nije napisan |
+| Konstruktor tokena | K1, K2, K47 | test/FilmskiBodovi.test.ts |
+| Token: name, symbol, decimals | K1 | test/FilmskiBodovi.test.ts |
+| Token: balanceOf, totalSupply | K2, K3, K19, K25, K45 | test/FilmskiBodovi.test.ts i test/FilmskiKlubModul.test.ts |
+| Token: dodijeliBod | K3, K4, K6, K32, K34, K46, K52 | test/FilmskiBodovi.test.ts |
+| Token: postaviAdministratora | K5, K6, K7, K33, K34, K35, K47, K52 | test/FilmskiBodovi.test.ts |
+| Token: jeAdministrator | K2, K5, K6, K7, K31, K34, K35 | test/FilmskiBodovi.test.ts i test/FilmskiKlubModul.test.ts |
+| Token: transfer | K8, K40 | test/FilmskiBodovi.test.ts |
+| Token: transferFrom | K9, K40 | test/FilmskiBodovi.test.ts |
+| Token: approve, allowance | K9, K39, K40 | test/FilmskiBodovi.test.ts |
+| Token: owner | K2, K10, K11, K12, K13, K14 | test/FilmskiBodovi.test.ts |
+| Token: transferOwnership | K10, K11, K12 | test/FilmskiBodovi.test.ts |
+| Token: renounceOwnership | K13, K14 | test/FilmskiBodovi.test.ts |
+| Konstruktor modula | K36, K37, K38 | test/FilmskiKlubModul.test.ts |
+| Modul: otvoriGlasanje | K15, K16, K17, K18, K26, K31, K34, K41, K42, K44, K48, K51 | test/FilmskiKlubModul.test.ts |
+| Modul: glasaj | K19, K20, K21, K22, K23, K24, K25, K26, K44, K45, K49, K50 | test/FilmskiKlubModul.test.ts |
+| Modul: dohvatiGlasanje | K15, K19, K23, K26, K27, K28, K29, K30, K41, K42, K43, K44, K45 | test/FilmskiKlubModul.test.ts |
+| Modul: jeGlasao | K19, K20, K21, K23, K24, K26, K44 | test/FilmskiKlubModul.test.ts |
+| Modul: brojGlasanja | K15, K16, K26, K44, K51 | test/FilmskiKlubModul.test.ts |
 | Vue: ishod iz dohvatiGlasanje i vremena istog bloka | K28, K29, K30, K43 | Još nije provjeren |
-| BodDodijeljen i Transfer pri dodjeli | K46 | Još nije napisan |
-| AdministratorPromijenjen | K35, K47 | Još nije napisan |
-| GlasanjeOtvoreno | K48 | Još nije napisan |
-| GlasZabiljezen | K49 | Još nije napisan |
-| Approval i OwnershipTransferred iz standardnih ugovora | K39, K10 | Još nije napisan |
+| BodDodijeljen i Transfer pri dodjeli | K46 | test/FilmskiBodovi.test.ts |
+| AdministratorPromijenjen | K35, K47 | test/FilmskiBodovi.test.ts |
+| GlasanjeOtvoreno | K48 | test/FilmskiKlubModul.test.ts |
+| GlasZabiljezen | K49 | test/FilmskiKlubModul.test.ts |
+| Approval i OwnershipTransferred iz standardnih ugovora | K39, K10 | test/FilmskiBodovi.test.ts |
+
 
 ### Kriterij → naziv testa tokena
 
-Datoteka: test/FilmskiBodovi.test.ts. Provjereno lokalno: 26 prolaznih testova. Kriteriji modula i Vuea još nisu provjereni. Ponavljanje true/false odnosi se na zasebne testove obaju statusa.
+Datoteka: test/FilmskiBodovi.test.ts. Provjereno lokalno: 26 prolaznih testova. Kriteriji modula provjereni su zasebnim testovima navedenima ispod; kriteriji Vuea još nisu provjereni. Ponavljanje true/false odnosi se na zasebne testove obaju statusa.
 
 | Kriterij | Naziv testa |
 |---|---|
@@ -288,3 +289,38 @@ Datoteka: test/FilmskiBodovi.test.ts. Provjereno lokalno: 26 prolaznih testova. 
 | K46 | K46: dodjela emitira dogadaj s primateljem i administratorom te Transfer |
 | K47 | K47: pocetna uloga i promjena uloge emitiraju dogadaj |
 | K52 | K52: provjera ovlasti prethodi provjeri nulte adrese |
+
+### Kriterij → naziv testa modula
+
+Datoteka: test/FilmskiKlubModul.test.ts. Provjereno lokalno: 28 prolaznih testova modula, uz 26 postojećih testova tokena (54 ukupno). K28, K29, K30 i K43 vezani su za prikaz Vuea i još nisu izvršeni.
+
+| Kriterij | Naziv testa |
+|---|---|
+| K15 | K15: otvaranje sprema filmove, nula glasova i rok 86400 sekundi |
+| K16 | K16: clan bez administratorske uloge ne moze otvoriti glasanje |
+| K17 | K17: prazan prvi ili drugi naslov odbija se |
+| K18 | K18: dva jednaka valjana naslova nisu dopustena |
+| K19 | K19: izbor 1 dodaje jedan glas bez trosenja bodova |
+| K19 | K19: izbor 2 dodaje jedan glas bez trosenja bodova |
+| K20 | K20: adresa bez boda nema pravo glasa |
+| K21 | K21: nije dopusteno ponoviti ni promijeniti glas |
+| K22 | K22: glasanje tocno na roku plus 0 sekundi nije dopusteno |
+| K22 | K22: glasanje tocno na roku plus 1 sekundi nije dopusteno |
+| K23 | K23: nepostojeci identifikator odbija se u sve tri funkcije |
+| K24 | K24: izbor 0, 3 i najveci uint256 ne biljeze glas |
+| K25 | K25: prvi bod dobiven tijekom glasanja daje pravo glasa |
+| K26 | K26: paralelna glasanja imaju odvojene glasove i evidenciju |
+| K27 | K27: posjetitelj bez bodova cita prijedloge, rezultate i evidenciju |
+| K31 | K31: uklanjanje administratora odmah vrijedi i za modul |
+| K34 | K34: vlasnik bez administratorske uloge ne moze otvoriti glasanje |
+| K36 | K36: konstruktor odbija nultu adresu tokena |
+| K37 | K37: konstruktor odbija adresu bez koda |
+| K38 | K38: modul koristi saldo i administratore predanog tokena |
+| K41 | K41: oba naslova prihvacaju 100 a odbijaju 101 UTF-8 bajt |
+| K42 | K42: razmaci se odbijaju bez normalizacije valjanih naslova |
+| K44 | K44: identifikatori su 1 i 2, a 0 i 3 ne postoje |
+| K45 | K45: vise bodova daje samo jedan glas, ukljucujuci sekundu prije roka |
+| K48 | K48: otvaranje emitira identifikator, administratora, naslove i rok |
+| K49 | K49: glas emitira identifikator, glasaca i izbor |
+| K50 | K50: glasaj provjerava postojanje, rok, izbor, saldo i prethodni glas |
+| K51 | K51: otvaranje provjerava ovlasti, prvi naslov, drugi naslov i razlicitost |

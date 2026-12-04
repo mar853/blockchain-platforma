@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 
-/// @notice Token bodova filmskog kluba; implementacija dolazi u sljedecem koraku.
+/// @notice Sucelje tokena bodova filmskog kluba.
 /// @dev Naslijedeni ERC-20 potpisi i dogadaji dolaze iz IERC20Metadata i IERC20.
 /// name, symbol, decimals: svi; SPEC: K1.
 /// balanceOf, totalSupply: svi; SPEC: K2, K3, K19, K25, K45.
@@ -34,7 +34,7 @@ interface IFilmskiKlubToken is IERC20Metadata {
     function renounceOwnership() external;
 }
 
-/// @notice Modul glasanja; potpisi bez implementacije i provjera ovlasti.
+/// @notice Sucelje modula glasanja; implementacija je u FilmskiKlubModul.sol.
 interface IFilmskiKlubModul {
     event GlasanjeOtvoreno(
         uint256 indexed glasanjeId,

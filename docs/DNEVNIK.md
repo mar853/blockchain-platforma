@@ -103,3 +103,35 @@ Snimke zaslona:
 - K8: [odbijen prijenos bodova](slike/E3-K8-prijenos.png).
 
 Funkcija transfer u mojoj implementaciji označena je kao pure i uvijek odbija poziv, pa je Remix prikazuje gumbom Call. Ova ručna provjera K8 nije poslala transakciju koja mijenja stanje.
+
+
+## E4 — Modul glasanja i automatski testovi (04/12/2026)
+
+- Što sam tražio: Odobrio sam izradu modula glasanja prema postojećem sučelju, testove kriterija modula i ponovno pokretanje svih testova tokena.
+- Što je AI vratio: contracts/FilmskiKlubModul.sol i test/FilmskiKlubModul.test.ts. Modul provjerava uloge i salda preko sučelja tokena, otvara glasanja s dva filma i rokom 24 sata te bilježi jedan glas po adresi. Dopunjena je sljedivost u SPEC.md.
+- Što sam provjerio ili ispravio: AI je pokrenuo npm test. Kompajliranje s verzijom 0.8.24 uspjelo je bez upozorenja Solidity kompajlera, a svih 54 testa prolazi. Zatim sam i sam u terminalu pokrenuo npm test i dobio 54 prolazna testa. Čitanje implementacije i pripremu objašnjenja svake funkcije nastavljam prije obrane.
+- Što sam naučio: Testovi mogu postaviti vrijeme sljedećeg bloka pa ne treba čekati 24 sata. Za ovaj modul glas jednu sekundu prije roka prolazi, a točno na roku se odbija. Modul provjerava trenutačne uloge u tokenu pa uklanjanje administratora vrijedi i za nova glasanja.
+
+### Rezultat provjera koje je pokrenuo AI
+
+- Naredba: npm test.
+- Kompajler: solc 0.8.24, EVM cilj shanghai.
+- Token: 26 prolaznih testova; modul: 28 prolaznih testova; ukupno: 54 passing (54 mocha).
+- Svaki od 48 kriterija ugovora ima barem jedan test. K34 je provjeren i za token i za modul. Četiri kriterija prikaza u Vueu (K28, K29, K30 i K43) ostaju za etapu 5.
+- Testovi uključuju neovlaštene pozive, nultu adresu i adresu bez ugovora, promjenu administratorske uloge, pravo glasa dobiveno tijekom glasanja, oba filma, ponovljeno glasanje, nepostojeće identifikatore, duljinu UTF-8 teksta i prioritet grešaka.
+- Postojeće Hardhat upozorenje o zastarjelom network.connect() ostaje; testovi prolaze. Nove biblioteke nisu dodane.
+
+### Moje pokretanje testova
+
+- U mapi projekta pokrenuo sam npm test.
+- Dobiveni rezultat: 54 passing, potvrđeno 04/12/2026.
+
+### Tri konkretne pogreške AI-ja pri pisanju tokena
+
+Ove pogreške dogodile su se pri prvom kompajliranju u etapi 3. Zajednički uzrok bio je višestruko nasljeđivanje; ovo nisu tri zasebna pokušaja ni nove pogreške modula. AI ih je ispravio tijekom lokalne provjere.
+
+| # | Funkcija i pogreška | Ispravak i provjera |
+|---|---|---|
+| G1 | decimals je imao samo override, bez navođenja ERC20 i IERC20Metadata. | Dodan je override(ERC20, IERC20Metadata). Kompajliranje prolazi, a K1 provjerava vrijednost 0. |
+| G2 | transfer je imao samo override, bez navođenja ERC20 i IERC20. | Dodan je override(ERC20, IERC20). Kompajliranje prolazi; K8 i K40 provjeravaju zabranu prijenosa. |
+| G3 | transferFrom je imao samo override, bez navođenja ERC20 i IERC20. | Dodan je override(ERC20, IERC20). Kompajliranje prolazi; K9 i K40 provjeravaju zabranu s dozvolom i bez nje. |
