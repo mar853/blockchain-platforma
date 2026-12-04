@@ -1,0 +1,193 @@
+[
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "adresaTokena",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "glasanjeId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "glasac",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "izbor",
+        "type": "uint256"
+      }
+    ],
+    "name": "GlasZabiljezen",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "glasanjeId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "administrator",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "film1",
+        "type": "string"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "film2",
+        "type": "string"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "rok",
+        "type": "uint256"
+      }
+    ],
+    "name": "GlasanjeOtvoreno",
+    "type": "event"
+  },
+  {
+    "inputs": [],
+    "name": "brojGlasanja",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "glasanjeId",
+        "type": "uint256"
+      }
+    ],
+    "name": "dohvatiGlasanje",
+    "outputs": [
+      {
+        "internalType": "string",
+        "name": "film1",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "film2",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "rok",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "glasovi1",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "glasovi2",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "glasanjeId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "izbor",
+        "type": "uint256"
+      }
+    ],
+    "name": "glasaj",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "glasanjeId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address",
+        "name": "racun",
+        "type": "address"
+      }
+    ],
+    "name": "jeGlasao",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "film1",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "film2",
+        "type": "string"
+      }
+    ],
+    "name": "otvoriGlasanje",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "glasanjeId",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  }
+]

@@ -1,6 +1,6 @@
 # Specifikacija: Filmski klub
 
-Status: specifikacija dopunjena nakon neovisne AI kritike i potvrde odluka o svih šest nalaza (03/12/2026). Token je implementiran u contracts/FilmskiBodovi.sol, a modul u contracts/FilmskiKlubModul.sol. Lokalno prolazi 54 testa ugovora; provjere prikaza u Vueu slijede u etapi 5.
+Status: specifikacija dopunjena nakon neovisne AI kritike i potvrde odluka o svih šest nalaza (03/12/2026). Token je implementiran u contracts/FilmskiBodovi.sol, a modul u contracts/FilmskiKlubModul.sol. Lokalno prolazi 54 testa ugovora; logika prikaza ishoda u Vueu provjerena je frontend testovima u etapi 5; kroz sučelje su potvrđene tri uspješne transakcije i odbijanje glasanja bez bodova.
 
 ## Opis
 
@@ -227,7 +227,7 @@ Neovisna kritika obrađena je uz korisnikovu potvrdu: prihvaćene su dopune za n
 
 Sučelja su definirana u contracts/IFilmskiKlub.sol: IFilmskiKlubToken i IFilmskiKlubModul. ERC-20 metapodaci, standardne funkcije i događaji nasljeđuju se iz OpenZeppelin IERC20Metadata/IERC20 kako se isti potpisi i događaji ne bi nepotrebno ponovno deklarirali. Događaj OwnershipTransferred osigurava Ownable u implementaciji tokena; u sučelju je dokumentiran uz prijenos vlasništva, bez ponovne deklaracije koja bi se sukobila s Ownable.
 
-Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i provjera adrese tokena zasebni retci. Kriteriji ishoda Vuea vezani su uz dohvatiGlasanje i vrijeme bloka, ali provjeravaju se u sučelju aplikacije. Sučelja je korisnik uspješno kompajlirao u Remixu s verzijom 0.8.24. Token i sučelja kompajlirani su i u Hardhatu s istom verzijom; 26 testova tokena prolazi. Hardhat i testovi tokena pripremljeni su ranije, uz odobrenje korisnika, radi zahtjeva za testiranjem novih funkcija. U etapi 4 implementiran je i modul: prolazi ukupno 54 testa, od čega 26 za token i 28 za modul. K34 je sada provjeren u oba ugovora. K28–K30 i K43 ostaju za provjeru prikaza u Vueu u etapi 5.
+Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i provjera adrese tokena zasebni retci. Kriteriji ishoda Vuea vezani su uz dohvatiGlasanje i vrijeme bloka, ali provjeravaju se u sučelju aplikacije. Sučelja je korisnik uspješno kompajlirao u Remixu s verzijom 0.8.24. Token i sučelja kompajlirani su i u Hardhatu s istom verzijom; 26 testova tokena prolazi. Hardhat i testovi tokena pripremljeni su ranije, uz odobrenje korisnika, radi zahtjeva za testiranjem novih funkcija. U etapi 4 implementiran je i modul: prolazi ukupno 54 testa, od čega 26 za token i 28 za modul. K34 je sada provjeren u oba ugovora. K28–K30 i K43 provjereni su testovima frontend/test/glasanje.test.js; kroz MetaMask potvrđene su dodjela boda, otvaranje glasanja The Matrix / Seven i glas za The Matrix; potvrđena je i poruka odbijanja računa bez bodova.
 
 | Sučelje / funkcija ili ponašanje | Kriteriji | Test / provjera |
 |---|---|---|
@@ -249,7 +249,7 @@ Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i prov
 | Modul: dohvatiGlasanje | K15, K19, K23, K26, K27, K28, K29, K30, K41, K42, K43, K44, K45 | test/FilmskiKlubModul.test.ts |
 | Modul: jeGlasao | K19, K20, K21, K23, K24, K26, K44 | test/FilmskiKlubModul.test.ts |
 | Modul: brojGlasanja | K15, K16, K26, K44, K51 | test/FilmskiKlubModul.test.ts |
-| Vue: ishod iz dohvatiGlasanje i vremena istog bloka | K28, K29, K30, K43 | Još nije provjeren |
+| Vue: ishod iz dohvatiGlasanje i vremena istog bloka | K28, K29, K30, K43 | frontend/test/glasanje.test.js; ručni scenariji i hashovi u DNEVNIK.md |
 | BodDodijeljen i Transfer pri dodjeli | K46 | test/FilmskiBodovi.test.ts |
 | AdministratorPromijenjen | K35, K47 | test/FilmskiBodovi.test.ts |
 | GlasanjeOtvoreno | K48 | test/FilmskiKlubModul.test.ts |
@@ -259,7 +259,7 @@ Konstruktori nisu dio Solidity interfacea. Zato su početno stanje tokena i prov
 
 ### Kriterij → naziv testa tokena
 
-Datoteka: test/FilmskiBodovi.test.ts. Provjereno lokalno: 26 prolaznih testova. Kriteriji modula provjereni su zasebnim testovima navedenima ispod; kriteriji Vuea još nisu provjereni. Ponavljanje true/false odnosi se na zasebne testove obaju statusa.
+Datoteka: test/FilmskiBodovi.test.ts. Provjereno lokalno: 26 prolaznih testova. Kriteriji modula provjereni su zasebnim testovima navedenima ispod; logika ishoda Vuea provjerena je testovima navedenima na kraju dokumenta. Ponavljanje true/false odnosi se na zasebne testove obaju statusa.
 
 | Kriterij | Naziv testa |
 |---|---|
@@ -292,7 +292,7 @@ Datoteka: test/FilmskiBodovi.test.ts. Provjereno lokalno: 26 prolaznih testova. 
 
 ### Kriterij → naziv testa modula
 
-Datoteka: test/FilmskiKlubModul.test.ts. Provjereno lokalno: 28 prolaznih testova modula, uz 26 postojećih testova tokena (54 ukupno). K28, K29, K30 i K43 vezani su za prikaz Vuea i još nisu izvršeni.
+Datoteka: test/FilmskiKlubModul.test.ts. Provjereno lokalno: 28 prolaznih testova modula, uz 26 postojećih testova tokena (54 ukupno). K28, K29, K30 i K43 vezani su za prikaz Vuea i pokriveni zasebnim testovima ispod.
 
 | Kriterij | Naziv testa |
 |---|---|
@@ -324,3 +324,19 @@ Datoteka: test/FilmskiKlubModul.test.ts. Provjereno lokalno: 28 prolaznih testov
 | K49 | K49: glas emitira identifikator, glasaca i izbor |
 | K50 | K50: glasaj provjerava postojanje, rok, izbor, saldo i prethodni glas |
 | K51 | K51: otvaranje provjerava ovlasti, prvi naslov, drugi naslov i razlicitost |
+
+### Kriterij → naziv frontend testa
+
+Datoteka: frontend/test/glasanje.test.js; svih 10 testova prolazi. Ovi testovi provjeravaju logiku prikaza i poruke grešaka. Dohvat iz istog bloka implementiran je u frontend/src/stores/klub.js; ručno su potvrđene tri uspješne transakcije kroz MetaMask i prikaz poruke `Nemas pravo glasa`. Rezultati i hashovi nalaze se u DNEVNIK.md.
+
+| Kriterij | Naziv testa |
+|---|---|
+| K28 | K28: prvi film s vise glasova je pobjednik |
+| K28 | K28: drugi film s vise glasova je pobjednik |
+| K28 | K28: tocno na roku prikazuje se konacan ishod |
+| K29 | K29: jednaki pozitivni brojevi glasova daju nerijesen ishod |
+| K30 | K30: nula glasova za oba filma znaci da nema glasova |
+| K43 | K43: prije roka nema konacnog pobjednika ni uz prednost jednog filma |
+| K43 | K43: pomicanje lokalnog sata ne mijenja ishod istog bloka |
+
+Preostala tri frontend testa provjeravaju prikaz razloga odbijanja iz ugovora, odbijanje potpisa u MetaMasku i grešku RPC čvora.

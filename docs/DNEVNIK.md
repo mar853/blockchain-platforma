@@ -135,3 +135,78 @@ Ove pogreške dogodile su se pri prvom kompajliranju u etapi 3. Zajednički uzro
 | G1 | decimals je imao samo override, bez navođenja ERC20 i IERC20Metadata. | Dodan je override(ERC20, IERC20Metadata). Kompajliranje prolazi, a K1 provjerava vrijednost 0. |
 | G2 | transfer je imao samo override, bez navođenja ERC20 i IERC20. | Dodan je override(ERC20, IERC20). Kompajliranje prolazi; K8 i K40 provjeravaju zabranu prijenosa. |
 | G3 | transferFrom je imao samo override, bez navođenja ERC20 i IERC20. | Dodan je override(ERC20, IERC20). Kompajliranje prolazi; K9 i K40 provjeravaju zabranu s dozvolom i bez nje. |
+
+## E5 — Objava ugovora na Sepoliji (04/12/2026)
+
+- Što sam tražio: Upute za povezivanje Remixa s MetaMaskom i objavu tokena i modula na Sepoliji.
+- Što je AI vratio: Korake za odabir mreže i računa, objavu tokena te predaju njegove adrese konstruktoru modula. Adrese i poveznice na transakcije dodane su u README.md.
+- Što sam provjerio ili ispravio: U Remixu sam uspješno kompajlirao modul, povezao MetaMask i potvrdio da Remix prikazuje Sepoliju i moju adresu. Nakon objava kopirao sam javne adrese ugovora i hashove transakcija. Na Sepoliji sam provjerio da owner vraća moju adresu, jeAdministrator za tu adresu vraća true, a brojGlasanja u modulu vraća 0.
+- Što sam naučio: Adresa ugovora služi za kasnije pozive, a hash transakcije označava pojedinačnu objavu. Modul pri objavi prima adresu tokena s iste mreže.
+
+### Podaci o objavama
+
+- Token: [0xe22b7436B34C083353Cf705688393F9e691bf71d](https://sepolia.etherscan.io/address/0xe22b7436B34C083353Cf705688393F9e691bf71d).
+- Transakcija objave tokena: [0x92cd79f3dfcc395d64e27f632b80f26724a888316574a9e5c4c8322abeb54c0e](https://sepolia.etherscan.io/tx/0x92cd79f3dfcc395d64e27f632b80f26724a888316574a9e5c4c8322abeb54c0e).
+- Modul: [0xE81932f5426118Af017bd48af121F37543e0ecea](https://sepolia.etherscan.io/address/0xE81932f5426118Af017bd48af121F37543e0ecea).
+- Transakcija objave modula: [0xd74b94ce57225272a10ad16883fb32d43fd4d6ef7d8298a8f35981f9185c5086](https://sepolia.etherscan.io/tx/0xd74b94ce57225272a10ad16883fb32d43fd4d6ef7d8298a8f35981f9185c5086).
+
+Podaci su prepisani iz mojih rezultata u Remixu. AI nije neovisno potvrdio stanje na javnom pregledniku lanca.
+
+
+## E5 — Izrada Vue sučelja (04/12/2026)
+
+- Što sam tražio: Odobrio sam izradu lokalnog Vue sučelja u frontend/ i instalaciju Vuea 3, Pinije, Vue Routera, ethers v6 i Vitea.
+- Što je AI vratio: Sučelje s pregledom glasanja i upravljanjem, Pinia store za račun, podatke i transakcije te ABI-je preuzete iz postojećih Hardhat artefakata.
+- Što sam provjerio ili ispravio: AI je povezao sučelje s adresama objavljenih ugovora i pokrenuo produkcijski build, koji prolazi. Zatim sam lokalno pokrenuo sučelje, povezao MetaMask i potvrdio prikaz administratorske i vlasničke uloge te uspješno izvršio dodjelu boda, otvaranje glasanja i glasanje.
+- Što sam naučio: ABI opisuje pozive ugovora, a ethers preko providera čita stanje i preko signera traži potpis transakcije u novčaniku.
+
+## E5 — Provjera prikaza rezultata i poruka (04/12/2026)
+
+- Što sam tražio: U odobrenom planu zatražio sam provjeru sučelja i prikaz poruka grešaka iz ugovora.
+- Što je AI vratio: frontend/test/glasanje.test.js s provjerama pobjednika, izjednačenja, glasanja bez glasova, granice roka, neovisnosti o lokalnom satu i poruka grešaka.
+- Što sam provjerio ili ispravio: AI je pokrenuo testove ugrađenim Node test runnerom; svih 10 prolazi. Posebno je pokrenuo testove bez procesne izolacije kako bi se u ovom okruženju jasno vidio rezultat svakog testa. Nisam još osobno pokrenuo frontend testove.
+- Što sam naučio: Testovi ugovora i testovi prikaza pokrivaju različite dijelove aplikacije. Status glasanja mora se temeljiti na vremenu bloka i podacima iz istog bloka, a ne na lokalnom satu.
+
+### Rezultati koje je pokrenuo AI
+
+- npm run build u frontend/: uspješan build s Viteom 8.4.1.
+- Node frontend testovi: 10 prolaznih testova, 0 neuspješnih.
+- Pri instalaciji frontend ovisnosti npm je prijavio 2 high ranjivosti; automatski popravci koji mijenjaju verzije nisu primijenjeni.
+
+
+## E5 — Pregled sučelja u pregledniku (04/12/2026)
+
+- Što sam tražio: U sklopu odobrenog plana zatražio sam provjeru izgrađenog sučelja prije vlastitog isprobavanja u MetaMasku.
+- Što je AI vratio: Lokalni prikaz aplikacije i snimku početne stranice, s javnim pregledom glasanja i poveznicama na ugovore.
+- Što sam provjerio ili ispravio: AI je u pregledniku otvorio lokalno sučelje. Javni RPC vratio je blok 12268722 i 0 glasanja. Provjerio je prelazak na Upravljanje te da klik na Poveži MetaMask u pregledniku bez ekstenzije prikazuje razumljivu poruku. Ovo su provjere koje je izvršio AI. Nakon toga sam i sam otvorio aplikaciju, povezao MetaMask i izvršio tri uspješne transakcije navedene ispod.
+- Što sam naučio: Javno čitanje blockchaina ne treba povezivanje novčanika. Za slanje transakcije potreban je signer iz MetaMaska i potvrda korisnika.
+
+Snimka AI-jeva pregleda: [Vue sučelje bez povezanog novčanika](slike/E5-vue-pregled.jpg).
+
+### Preostale provjere za završetak etape 5
+
+- Dopuna podataka o autoru i završne refleksije u README-u, pregled dokumentacije i konačna predaja.
+- Završni commit i oznaka etapa-5 tek nakon svih provjera.
+
+### Moje uspješne transakcije kroz Vue
+
+- Povezao sam račun vlasnika na Sepoliji; u Upravljanju prikazane su uloge Administrator i Vlasnik tokena.
+- Dodijelio sam 1 FILM povezanom računu; transakcija je uspjela.
+- Otvorio sam glasanje za The Matrix i Seven.
+- Uspješno sam glasao za The Matrix.
+
+- Dodjela 1 FILM kroz Vue: [0xd670d4e830babcf4446ebd0bdf3ea63249ce869ec6de3e2cbfb43ffec1d122fe](https://sepolia.etherscan.io/tx/0xd670d4e830babcf4446ebd0bdf3ea63249ce869ec6de3e2cbfb43ffec1d122fe).
+- Otvaranje glasanja The Matrix / Seven kroz Vue: [0xc2f1774a6830eac94a8df9ac454a69871d6a496388493e42a7ecd7c57f53c6ea](https://sepolia.etherscan.io/tx/0xc2f1774a6830eac94a8df9ac454a69871d6a496388493e42a7ecd7c57f53c6ea).
+- Glas za The Matrix kroz Vue: [0x7a94238e35f1b3c0c9b58fcc6fdeb538edff0247b623669f6823796fe99f39cc](https://sepolia.etherscan.io/tx/0x7a94238e35f1b3c0c9b58fcc6fdeb538edff0247b623669f6823796fe99f39cc).
+
+Rezultate i javne hashove potvrdio sam u razgovoru. Zatim sam provjerio i neuspješan scenarij opisan ispod.
+
+### Moja provjera odbijanja glasanja kroz Vue
+
+- Napravio sam dodatni MetaMask račun i povezao ga s aplikacijom na Sepoliji.
+- Taj račun imao je 0 FILM bodova i 0 Sepolia ETH-a.
+- Nakon klika na Glasaj za ovaj film aplikacija je prikazala crvenu poruku `Nemas pravo glasa`.
+- Spremio sam [snimku odbijenog glasanja i salda 0 FILM](slike/E5-odbijeno-glasanje.png).
+- Očekivani i dobiveni rezultat podudaraju se: račun bez bodova ne može glasati. Hash ovog neuspješnog pokušaja nije dostavljen; ne prikazujem ga kao potvrđenu transakciju na mreži.
+
+Time su provjereni povezivanje novčanika, uspješni pozivi ugovora kroz Vue i prikaz razloga odbijanja iz ugovora. Preostaju pregled refleksije u README-u te završni commit, oznaka i predaja.
